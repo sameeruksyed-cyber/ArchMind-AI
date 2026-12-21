@@ -56,11 +56,17 @@ def analyze_project(
     initial_state = {
     "project_name": project.project_name,
     "description": project.description,
+    "industry": project.industry,
+    "expected_users": project.expected_users,
+    "cloud_provider": project.cloud_provider,
+    "budget": project.budget,
     "clarifications": clarifications,
     "requirements_analysis": {},
     "validation_status": "",
-    "validation_message": ""
+    "validation_message": "",
+    "solution_architecture": {}
     }
+     
 
     result = architecture_graph.invoke(initial_state)
 
@@ -70,6 +76,7 @@ def analyze_project(
     "requirements_analysis": result["requirements_analysis"],
     "validation_status": result["validation_status"],
     "validation_message": result["validation_message"],
+    "solution_architecture": result.get("solution_architecture"),
     "status": "analysis_completed"
     }
 

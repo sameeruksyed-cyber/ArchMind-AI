@@ -5,6 +5,10 @@ from backend.ai.schemas import RequirementsAnalysis
 def analyze_requirements(
     project_name: str,
     description: str,
+    industry: str,
+    expected_users: int,
+    cloud_provider: str,
+    budget: float,
     clarifications: list[dict] | None = None
 ) -> RequirementsAnalysis:
 
@@ -29,7 +33,26 @@ def analyze_requirements(
     prompt = f"""
 You are a senior software requirements analyst.
 
-Analyze the following software project.
+Analyze the following software project. Treat the structured project fields as confirmed user inputs.
+
+Do not classify information already supplied in those fields
+as missing.
+
+Do not assume expected_users means concurrent users.
+
+Use human clarifications to resolve ambiguities.
+
+Industry:
+{industry}
+
+Expected Users:
+{expected_users}
+
+Preferred Cloud Provider:
+{cloud_provider}
+
+Estimated Budget:
+{budget}
 
 Project Name:
 {project_name}
@@ -46,6 +69,23 @@ Your responsibilities:
 3. Identify missing information.
 4. Generate clarification questions.
 5. Identify important architecture considerations.
+6. Classify missing information into critical and optional categories.
+
+Critical missing information:
+- Information essential to making safe or meaningful architecture decisions.
+- Requirements whose absence creates substantial security,
+  compliance, functionality, or capacity-planning uncertainty.
+
+Optional missing information:
+- Details that can reasonably be addressed using documented assumptions.
+- Preferences that do not fundamentally change the proposed architecture.
+
+Important:
+- Do not classify every missing detail as critical.
+- Do not treat inferred requirements as confirmed facts.
+- Do not repeat questions already answered through human clarifications.
+- Ensure critical and optional missing information are consistent
+  with the overall missing_information list.
 
 Important rules:
 - Treat human clarification answers as confirmed information.

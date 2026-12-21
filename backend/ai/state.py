@@ -8,3 +8,8 @@ class ArchitectureState(TypedDict):
     requirements_analysis: dict
     validation_status: str
     validation_message: str
+    solution_architecture: dict
+    industry: str
+    expected_users: int
+    cloud_provider: str
+    budget: float
