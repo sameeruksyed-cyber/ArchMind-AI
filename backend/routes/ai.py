@@ -44,8 +44,10 @@ def analyze_project(
     result = architecture_graph.invoke(initial_state)
 
     return {
-        "project_id": project.id,
-        "project_name": project.project_name,
-        "requirements_analysis": result["requirements_analysis"],
-        "status": "analysis_completed"
+    "project_id": project.id,
+    "project_name": project.project_name,
+    "requirements_analysis": result["requirements_analysis"],
+    "validation_status": result["validation_status"],
+    "validation_message": result["validation_message"],
+    "status": "analysis_completed"
     }
