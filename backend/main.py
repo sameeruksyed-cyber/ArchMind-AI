@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from backend.routes.requirements import router as requirements_router
+from backend.routes.ai import router as ai_router
 
 
 app = FastAPI(
@@ -26,3 +27,4 @@ def health_check():
 
 
 app.include_router(requirements_router)
+app.include_router(ai_router)
