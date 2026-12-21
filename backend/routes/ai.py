@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 
+from backend.models.clarification import ClarificationRequest
+from backend.models.clarification_db import ProjectClarification
 from backend.database import SessionLocal
 from backend.models.project import Project
 from backend.ai.workflow import architecture_graph
@@ -35,10 +38,28 @@ def analyze_project(
             detail="Project not found"
         )
 
+    clarification_records = (
+    db.query(ProjectClarification)
+    .filter(ProjectClarification.project_id == project_id)
+    .order_by(ProjectClarification.id.asc())
+    .all()
+    )
+
+    clarifications = [
+    {
+        "question": item.question,
+        "answer": item.answer
+    }
+    for item in clarification_records
+    ]
+    
     initial_state = {
-        "project_name": project.project_name,
-        "description": project.description,
-        "requirements_analysis": ""
+    "project_name": project.project_name,
+    "description": project.description,
+    "clarifications": clarifications,
+    "requirements_analysis": {},
+    "validation_status": "",
+    "validation_message": ""
     }
 
     result = architecture_graph.invoke(initial_state)
@@ -50,4 +71,52 @@ def analyze_project(
     "validation_status": result["validation_status"],
     "validation_message": result["validation_message"],
     "status": "analysis_completed"
+    }
+
+@router.post("/clarify/{project_id}", status_code=201)
+def submit_clarifications(
+    project_id: int,
+    clarification_request: ClarificationRequest,
+    db: Session = Depends(get_db)
+):
+
+    project = db.get(Project, project_id)
+
+    if not project:
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
+
+    clarification_records = []
+
+    try:
+        for item in clarification_request.answers:
+
+            clarification = ProjectClarification(
+                project_id=project_id,
+                question=item.question,
+                answer=item.answer
+            )
+
+            db.add(clarification)
+            clarification_records.append(clarification)
+
+        db.commit()
+
+        for clarification in clarification_records:
+            db.refresh(clarification)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save clarification answers"
+        )
+
+    return {
+        "message": "Clarification answers saved successfully",
+        "project_id": project_id,
+        "saved_answers": len(clarification_records),
+        "status": "clarifications_saved"
     }

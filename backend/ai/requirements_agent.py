@@ -4,7 +4,8 @@ from backend.ai.schemas import RequirementsAnalysis
 
 def analyze_requirements(
     project_name: str,
-    description: str
+    description: str,
+    clarifications: list[dict] | None = None
 ) -> RequirementsAnalysis:
 
     llm = get_llm()
@@ -13,6 +14,17 @@ def analyze_requirements(
         RequirementsAnalysis,
         method="json_schema"
     )
+
+    clarification_text = ""
+
+    if clarifications:
+        clarification_text = "\nHuman Clarifications:\n"
+
+        for item in clarifications:
+            clarification_text += (
+                f"Question: {item['question']}\n"
+                f"Answer: {item['answer']}\n\n"
+            )
 
     prompt = f"""
 You are a senior software requirements analyst.
@@ -25,6 +37,8 @@ Project Name:
 Project Description:
 {description}
 
+{clarification_text}
+
 Your responsibilities:
 
 1. Identify functional requirements.
@@ -34,9 +48,10 @@ Your responsibilities:
 5. Identify important architecture considerations.
 
 Important rules:
+- Treat human clarification answers as confirmed information.
+- Do not ask questions that have already been answered.
 - Do not invent requirements as confirmed facts.
-- Clearly identify assumptions and missing details.
-- Focus on enterprise software engineering.
+- Identify unresolved ambiguities.
 - Keep recommendations practical and specific.
 - Return the analysis using the required schema.
 """

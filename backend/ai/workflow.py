@@ -9,8 +9,13 @@ def requirements_analyst(state: ArchitectureState):
 
     analysis = analyze_requirements(
         project_name=state["project_name"],
-        description=state["description"]
+        description=state["description"],
+        clarifications=state.get("clarifications", [])
     )
+
+    return {
+        "requirements_analysis": analysis.model_dump()
+    }
 
     return {
         "requirements_analysis": analysis.model_dump()

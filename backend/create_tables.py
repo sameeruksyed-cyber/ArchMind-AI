@@ -1,5 +1,7 @@
 from backend.database import engine
-from backend.models.project import Base
+
+from backend.models.project import Base, Project
+from backend.models.clarification_db import ProjectClarification
 
 
 def create_tables():
