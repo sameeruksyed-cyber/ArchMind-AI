@@ -22,3 +22,11 @@ class RequirementsAnalysis(BaseModel):
     architecture_considerations: list[str] = Field(
         description="Technical considerations relevant to the proposed architecture"
     )
+
+    critical_missing_information: list[str] = Field(
+        description="Business-critical information required before architecture generation"
+    )
+
+    optional_missing_information: list[str] = Field(
+        description="Noncritical information that can be handled through documented assumptions"
+    )

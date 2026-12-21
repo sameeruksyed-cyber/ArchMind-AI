@@ -54,6 +54,7 @@ workflow.add_conditional_edges(
     route_after_validation,
     {
         "needs_clarification": END,
+        "ready_with_assumptions": END,
         "ready_for_architecture": END
     }
 )
