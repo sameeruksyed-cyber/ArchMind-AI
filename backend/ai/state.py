@@ -14,3 +14,6 @@ class ArchitectureState(TypedDict):
     cloud_provider: str
     budget: float
     architecture_review: dict
+    revision_count: int
+    revision_limit_reached: bool
+    final_review_status: str

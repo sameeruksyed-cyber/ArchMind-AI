@@ -7,7 +7,9 @@ from backend.ai.architecture_schemas import SolutionArchitecture
 def generate_solution_architecture(
     project_name: str,
     description: str,
-    requirements_analysis: dict
+    requirements_analysis: dict,
+    previous_architecture: dict | None = None,
+    review_feedback: dict | None = None
 ) -> SolutionArchitecture:
 
     llm = get_llm()
@@ -22,6 +24,24 @@ def generate_solution_architecture(
         indent=2
     )
 
+    revision_context = ""
+
+    if previous_architecture is not None and review_feedback is not None:
+        revision_context = f"""
+    Previous Architecture:
+    {json.dumps(previous_architecture, indent=2)}
+
+    Architecture Review Feedback:
+    {json.dumps(review_feedback, indent=2)}
+
+    Revision Instructions:
+    - Address the reviewer's identified issues.
+    - Preserve valid architecture decisions.
+    - Explain significant changes.
+    - Do not introduce unnecessary complexity.
+    - Return the revised architecture using the required schema.
+    """
+
     prompt = f"""
 You are a senior enterprise solution architect.
 
@@ -35,7 +55,9 @@ Project Description:
 {description}
 
 Validated Requirements Analysis:
+{revision_context}
 {requirements_json}
+
 
 Generate a professional software architecture.
 

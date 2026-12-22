@@ -64,7 +64,10 @@ def analyze_project(
     "requirements_analysis": {},
     "validation_status": "",
     "validation_message": "",
-    "solution_architecture": {}
+    "solution_architecture": {},
+    "revision_count": 0,
+    "revision_limit_reached": False
+
     }
      
 
@@ -78,6 +81,9 @@ def analyze_project(
     "validation_message": result["validation_message"],
     "solution_architecture": result.get("solution_architecture"),
     "architecture_review": result.get("architecture_review"),
+    "revision_count": result.get("revision_count", 0),
+    "revision_limit_reached": result.get("revision_limit_reached", False),
+    "final_review_status": result.get("final_review_status"),
     "status": "analysis_completed"
     }
 
