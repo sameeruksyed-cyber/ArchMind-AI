@@ -77,6 +77,7 @@ def analyze_project(
     "validation_status": result["validation_status"],
     "validation_message": result["validation_message"],
     "solution_architecture": result.get("solution_architecture"),
+    "architecture_review": result.get("architecture_review"),
     "status": "analysis_completed"
     }
 

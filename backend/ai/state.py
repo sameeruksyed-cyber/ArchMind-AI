@@ -13,3 +13,4 @@ class ArchitectureState(TypedDict):
     expected_users: int
     cloud_provider: str
     budget: float
+    architecture_review: dict

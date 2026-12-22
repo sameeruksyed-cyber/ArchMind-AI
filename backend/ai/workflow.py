@@ -4,6 +4,7 @@ from backend.ai.state import ArchitectureState
 from backend.ai.requirements_agent import analyze_requirements
 from backend.ai.solution_architect import generate_solution_architecture
 from backend.ai.validator import validate_requirements
+from backend.ai.architecture_reviewer import review_architecture
 
 
 def requirements_analyst(state: ArchitectureState):
@@ -80,7 +81,29 @@ workflow.add_conditional_edges(
 
 workflow.add_edge(
     "solution_architect",
+    "architecture_reviewer"
+)
+
+workflow.add_edge(
+    "architecture_reviewer",
     END
 )
 
+def architecture_reviewer(state: ArchitectureState):
+
+    review = review_architecture(
+        project_name=state["project_name"],
+        description=state["description"],
+        requirements_analysis=state["requirements_analysis"],
+        solution_architecture=state["solution_architecture"]
+    )
+
+    return {
+        "architecture_review": review.model_dump()
+    }
+
+workflow.add_node(
+    "architecture_reviewer",
+    architecture_reviewer
+)
 architecture_graph = workflow.compile()
