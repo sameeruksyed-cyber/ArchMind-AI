@@ -2,6 +2,7 @@ from backend.database import engine
 
 from backend.models.project import Base, Project
 from backend.models.clarification_db import ProjectClarification
+from backend.models.architecture_generation import ArchitectureGeneration
 
 
 def create_tables():
