@@ -5,6 +5,7 @@ from backend.ai.requirements_agent import analyze_requirements
 from backend.ai.solution_architect import generate_solution_architecture
 from backend.ai.validator import validate_requirements
 from backend.ai.architecture_reviewer import review_architecture
+from backend.ai.architecture_rules import check_architecture_rules
 
 
 MAX_REVISIONS = 2
@@ -68,6 +69,21 @@ def solution_architect(state: ArchitectureState):
 
 
 # ----------------------------------
+# Deterministic Architecture Validator
+# ----------------------------------
+
+def deterministic_architecture_validator(state: ArchitectureState):
+
+    issues = check_architecture_rules(
+        state["solution_architecture"]
+    )
+
+    return {
+        "deterministic_issues": issues
+    }
+
+
+# ----------------------------------
 # Architecture Reviewer
 # ----------------------------------
 
@@ -86,7 +102,7 @@ def architecture_reviewer(state: ArchitectureState):
 
 
 # ----------------------------------
-# Routing Functions
+# Requirements Routing
 # ----------------------------------
 
 def route_after_validation(state: ArchitectureState):
@@ -94,25 +110,42 @@ def route_after_validation(state: ArchitectureState):
     return state["validation_status"]
 
 
+# ----------------------------------
+# Architecture Review Routing
+# ----------------------------------
+
 def route_after_review(state: ArchitectureState):
 
     review_status = state["architecture_review"]["review_status"]
+
+    deterministic_issues = state.get(
+        "deterministic_issues", []
+    )
+
     revision_count = state.get("revision_count", 0)
 
-    if review_status == "approved":
-        return "approved"
+    high_severity_issues = [
+        issue for issue in deterministic_issues
+        if issue["severity"] in ["critical", "high"]
+    ]
 
+    # High-severity deterministic issues require human review
+    if high_severity_issues:
+        return "human_review"
+
+    # Respect explicit human-review requests
     if review_status == "human_review_required":
         return "human_review"
 
-    if review_status == "revision_required":
+    # Correctable issues trigger revision
+    if deterministic_issues or review_status == "revision_required":
 
         if revision_count < MAX_REVISIONS:
             return "revise"
 
         return "revision_limit"
 
-    return "human_review"
+    return "approved"
 
 
 # ----------------------------------
@@ -121,25 +154,15 @@ def route_after_review(state: ArchitectureState):
 
 def finalize_architecture(state: ArchitectureState):
 
-    review_status = state["architecture_review"]["review_status"]
-    revision_count = state.get("revision_count", 0)
+    route = route_after_review(state)
 
-    if review_status == "approved":
+    if route == "approved":
         return {
             "final_review_status": "approved",
             "revision_limit_reached": False
         }
 
-    if review_status == "human_review_required":
-        return {
-            "final_review_status": "human_review_required",
-            "revision_limit_reached": False
-        }
-
-    if (
-        review_status == "revision_required"
-        and revision_count >= MAX_REVISIONS
-    ):
+    if route == "revision_limit":
         return {
             "final_review_status": "revision_limit_reached",
             "revision_limit_reached": True
@@ -157,7 +180,9 @@ def finalize_architecture(state: ArchitectureState):
 
 workflow = StateGraph(ArchitectureState)
 
-# Register all nodes first
+
+# Register nodes
+
 workflow.add_node(
     "requirements_analyst",
     requirements_analyst
@@ -174,6 +199,11 @@ workflow.add_node(
 )
 
 workflow.add_node(
+    "deterministic_validator",
+    deterministic_architecture_validator
+)
+
+workflow.add_node(
     "architecture_reviewer",
     architecture_reviewer
 )
@@ -183,7 +213,11 @@ workflow.add_node(
     finalize_architecture
 )
 
-# Define execution flow
+
+# ----------------------------------
+# Define Workflow Edges
+# ----------------------------------
+
 workflow.add_edge(
     START,
     "requirements_analyst"
@@ -194,7 +228,9 @@ workflow.add_edge(
     "requirements_validator"
 )
 
+
 # Requirements validation routing
+
 workflow.add_conditional_edges(
     "requirements_validator",
     route_after_validation,
@@ -205,13 +241,25 @@ workflow.add_conditional_edges(
     }
 )
 
-# Architecture generation followed by review
+
+# Solution Architect -> Deterministic Validator
+
 workflow.add_edge(
     "solution_architect",
+    "deterministic_validator"
+)
+
+
+# Deterministic Validator -> Architecture Reviewer
+
+workflow.add_edge(
+    "deterministic_validator",
     "architecture_reviewer"
 )
 
+
 # Architecture review routing
+
 workflow.add_conditional_edges(
     "architecture_reviewer",
     route_after_review,
@@ -223,11 +271,15 @@ workflow.add_conditional_edges(
     }
 )
 
+
 # Finalize workflow
+
 workflow.add_edge(
     "finalize_architecture",
     END
 )
 
+
 # Compile executable graph
+
 architecture_graph = workflow.compile()
