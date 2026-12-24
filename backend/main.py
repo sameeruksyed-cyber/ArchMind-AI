@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from backend.routes.requirements import router as requirements_router
 from backend.routes.ai import router as ai_router
+from fastapi.middleware.cors import CORSMiddleware
 
 
 app = FastAPI(
@@ -10,6 +11,13 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 @app.get("/")
 def home():
