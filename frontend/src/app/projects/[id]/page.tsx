@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import ArchitectureReport from "@/components/ArchitectureReport";
 
 // ----------------------------------
 // TypeScript Types
@@ -638,51 +639,17 @@ export default function ProjectDetailsPage() {
                   )}
 
                   {/* Generated Architecture */}
-                  {architectureResult.solution_architecture && (
-                    <div className="rounded-lg border border-slate-700 bg-slate-950 p-5">
+                  {/* Generated Architecture Report */}
+                    {architectureResult.solution_architecture && (
+                    <ArchitectureReport
+                      architecture={architectureResult.solution_architecture}
+                      review={architectureResult.architecture_review}
+                      deterministicIssues={architectureResult.deterministic_issues}
+                    />
+            )}
 
-                      <h3 className="text-lg font-semibold text-cyan-400">
-                        Solution Architecture
-                      </h3>
-
-                      <p className="mt-4 text-sm leading-7 text-slate-300">
-                        {
-                          architectureResult.solution_architecture
-                            .architecture_overview
-                        }
-                      </p>
-
-                      <div className="mt-6 space-y-4">
-                        <p>
-                          <strong>Frontend:</strong>{" "}
-                          {
-                            architectureResult.solution_architecture
-                              .frontend.technology
-                          }
-                        </p>
-
-                        <p>
-                          <strong>Backend:</strong>{" "}
-                          {
-                            architectureResult.solution_architecture
-                              .backend.technology
-                          }
-                        </p>
-
-                        <p>
-                          <strong>Database:</strong>{" "}
-                          {
-                            architectureResult.solution_architecture
-                              .database.technology
-                          }
-                        </p>
-                      </div>
-
-                    </div>
-                  )}
-
-                </div>
-              )}
+                  </div>
+                    )}
 
             </section>
 
@@ -793,165 +760,21 @@ export default function ProjectDetailsPage() {
             )}
 
             {selectedArchitecture && (
-              <section className="mt-8 rounded-xl border border-cyan-900 bg-slate-900 p-8">
-
-                <h2 className="text-2xl font-bold text-cyan-400">
-                  Architecture Version {selectedArchitecture.version}
-                </h2>
-
-                <p className="mt-3 text-sm text-slate-400">
-                  Review Status:{" "}
-                  {selectedArchitecture.final_review_status ??
-                    "Not reviewed"}
-                </p>
-
-                {selectedArchitecture.solution_architecture ? (
-                  <div className="mt-6 space-y-6">
-
-                    <div>
-                      <h3 className="font-semibold">
-                        Architecture Overview
-                      </h3>
-
-                      <p className="mt-2 text-slate-300">
-                        {
-                          selectedArchitecture.solution_architecture
-                            .architecture_overview
-                        }
-                      </p>
-                    </div>
-
-                    <div>
-                      <h3 className="font-semibold">
-                        Technology Stack
-                      </h3>
-
-                      <ul className="mt-3 space-y-2 text-slate-300">
-                        <li>
-                          <strong>Frontend:</strong>{" "}
-                          {
-                            selectedArchitecture.solution_architecture
-                              .frontend.technology
-                          }
-                        </li>
-
-                        <li>
-                          <strong>Backend:</strong>{" "}
-                          {
-                            selectedArchitecture.solution_architecture
-                              .backend.technology
-                          }
-                        </li>
-
-                        <li>
-                          <strong>Database:</strong>{" "}
-                          {
-                            selectedArchitecture.solution_architecture
-                              .database.technology
-                          }
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div>
-                      <h3 className="font-semibold">
-                        Assumptions
-                      </h3>
-
-                      {selectedArchitecture.solution_architecture
-                        .assumptions.length > 0 ? (
-                        <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
-                          {selectedArchitecture.solution_architecture.assumptions.map(
-                            (assumption, index) => (
-                              <li key={index}>
-                                {assumption}
-                              </li>
-                            )
-                          )}
-                        </ul>
-                      ) : (
-                        <p className="mt-2 text-slate-400">
-                          No assumptions recorded.
-                        </p>
-                      )}
-                    </div>
-
-                  </div>
-                ) : (
-                  <p className="mt-5 text-amber-300">
-                    No architecture was generated for this version.
-                    The requirements may have needed clarification.
-                  </p>
-                )}
-
-                {/* Architecture Review */}
-                {selectedArchitecture.architecture_review && (
-                  <div className="mt-8 border-t border-slate-700 pt-6">
-
-                    <h3 className="font-semibold">
-                      Architecture Review
-                    </h3>
-
-                    <p className="mt-2 text-slate-300">
-                      Status:{" "}
-                      {
-                        selectedArchitecture.architecture_review
-                          .review_status
-                      }
-                    </p>
-
-                    {selectedArchitecture.architecture_review
-                      .recommended_improvements.length > 0 && (
-                      <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-slate-300">
-                        {selectedArchitecture.architecture_review.recommended_improvements.map(
-                          (improvement, index) => (
-                            <li key={index}>
-                              {improvement}
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    )}
-
-                  </div>
-                )}
-
-                {/* Deterministic Issues */}
-                {selectedArchitecture.deterministic_issues.length > 0 && (
-                  <div className="mt-8 border-t border-slate-700 pt-6">
-
-                    <h3 className="font-semibold text-amber-300">
-                      Deterministic Validation Findings
-                    </h3>
-
-                    <ul className="mt-4 space-y-3">
-                      {selectedArchitecture.deterministic_issues.map(
-                        (issue, index) => (
-                          <li
-                            key={index}
-                            className="rounded-lg border border-amber-900 bg-amber-950 p-4 text-sm"
-                          >
-                            <p className="font-semibold">
-                              {issue.category} ({issue.severity})
-                            </p>
-
-                            <p className="mt-2">
-                              {issue.description}
-                            </p>
-
-                            <p className="mt-2 text-amber-200">
-                              Recommendation: {issue.recommendation}
-                            </p>
-                          </li>
-                        )
-                      )}
-                    </ul>
-
-                  </div>
-                )}
-
-              </section>
-            )}
+  selectedArchitecture.solution_architecture ? (
+    <ArchitectureReport
+      architecture={selectedArchitecture.solution_architecture}
+      review={selectedArchitecture.architecture_review}
+      deterministicIssues={selectedArchitecture.deterministic_issues}
+      projectId={String(params.id)}
+      version={selectedArchitecture.version}
+    />
+  ) : (
+    <p className="mt-5 text-amber-300">
+      No architecture was generated for this version.
+      The requirements may have needed clarification.
+    </p>
+  )
+)}
 
           </>
         )}
