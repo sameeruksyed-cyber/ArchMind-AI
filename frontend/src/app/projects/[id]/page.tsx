@@ -766,6 +766,7 @@ export default function ProjectDetailsPage() {
       review={selectedArchitecture.architecture_review}
       deterministicIssues={selectedArchitecture.deterministic_issues}
       projectId={String(params.id)}
+      projectName={project?.project_name}
       version={selectedArchitecture.version}
     />
   ) : (

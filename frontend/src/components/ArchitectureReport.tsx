@@ -51,6 +51,7 @@ type ArchitectureReportProps = {
   review?: ArchitectureReview | null;
   deterministicIssues?: ArchitectureIssue[];
   projectId?: string | number;
+  projectName?: string;
   version?: string | number;
 };
 
@@ -59,6 +60,7 @@ export default function ArchitectureReport({
   review,
   deterministicIssues = [],
   projectId,
+  projectName,
   version,
 }: ArchitectureReportProps) {
   const reportRef = useRef<HTMLDivElement>(null);
@@ -72,12 +74,24 @@ export default function ArchitectureReport({
 
       const date = new Date().toISOString().slice(0, 10);
 
+      const safeProjectName = (projectName || "Unknown-Project")
+        .replace(/[^a-zA-Z0-9-_]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+
       const filename =
-       `ArchMind-Project-${projectId ?? "Unknown"}` +
+        `ArchMind-${safeProjectName}` +
+        `-Project-${projectId ?? "Unknown"}` +
         `-Version-${version ?? "Latest"}` +
         `-${date}.pdf`;
 
-      await exportArchitecturePdf(reportRef.current, filename);
+
+      await exportArchitecturePdf(reportRef.current, filename, {
+        projectId,
+        projectName,
+        version,
+        reviewStatus: review?.review_status,
+      });
     } catch (error) {
       console.error("PDF export failed:", error);
       alert("Unable to generate PDF. Please try again.");
