@@ -87,7 +87,7 @@ export default function ArchitectureReport({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mt-6">
       {/* Download PDF Button */}
       <div className="flex justify-end">
         <button
