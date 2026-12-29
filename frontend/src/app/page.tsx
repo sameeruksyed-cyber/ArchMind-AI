@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 type Project = {
@@ -19,50 +19,89 @@ type ProjectsResponse = {
   projects: Project[];
 };
 
+const API_URL = "http://127.0.0.1:8000";
+
 export default function Home() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
+  const controllerRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
 
-    async function fetchProjects() {
-      try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/requirements/"
+  const fetchProjects = useCallback(async () => {
+    // Cancel any previous request.
+    controllerRef.current?.abort();
+
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
+    const requestId = ++requestIdRef.current;
+
+    setLoading(true);
+    setError("");
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 15000);
+
+    try {
+      const response = await fetch(`${API_URL}/requirements/`, {
+        signal: controller.signal,
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data: ProjectsResponse = await response.json();
+
+      if (!Array.isArray(data.projects)) {
+        throw new Error("Invalid projects response");
+      }
+
+      if (requestId !== requestIdRef.current) return;
+
+      setProjects(data.projects);
+      setLastUpdated(new Date());
+    } catch (err) {
+      if (requestId !== requestIdRef.current) return;
+
+      console.error("Failed to load projects:", err);
+
+      if (controller.signal.aborted) {
+        setError("The request was cancelled or timed out. Please retry.");
+      } else {
+        setError(
+          "Unable to load projects. Check your connection and ensure FastAPI is running."
         );
+      }
+    } finally {
+      clearTimeout(timeout);
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data: ProjectsResponse = await response.json();
-
-        if (!cancelled) {
-          setProjects(data.projects);
-        }
-      } catch (error) {
-        console.error("Failed to load projects:", error);
-
-        if (!cancelled) {
-          setError(
-            "Unable to load projects. Please check that FastAPI is running."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+        controllerRef.current = null;
       }
     }
-
-    fetchProjects();
-
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  useEffect(() => {
+  const timer = setTimeout(() => {
+    void fetchProjects();
+  }, 0);
+
+  const requestId = requestIdRef;
+  const controller = controllerRef;
+
+  return () => {
+    clearTimeout(timer);
+    requestId.current++;
+    controller.current?.abort();
+  };
+}, [fetchProjects]);
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -119,28 +158,93 @@ export default function Home() {
 
         {/* Saved Projects */}
         <section className="mt-12">
-          <h2 className="mb-6 text-xl font-semibold">
-            Your Projects
-          </h2>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold">
+                Your Projects
+              </h2>
 
+              {lastUpdated && (
+                <p className="mt-2 text-xs text-slate-500">
+                  Last updated: {lastUpdated.toLocaleTimeString("en-GB")}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void fetchProjects()}
+              disabled={loading}
+              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading ? "Refreshing..." : "Refresh Projects"}
+            </button>
+          </div>
+
+          {/* Loading State */}
           {loading && (
-            <p role="status" className="text-slate-400">
-              Loading projects...
-            </p>
-          )}
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-6"
+            >
+              <div
+                aria-hidden="true"
+                className="h-5 w-5 animate-spin rounded-full border-2 border-slate-600 border-t-cyan-400"
+              />
 
-          {error && (
-            <p role="alert" className="text-red-400">
-              {error}
-            </p>
-          )}
-
-          {!loading && !error && projects.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-700 p-10 text-center text-slate-400">
-              No projects found. Create your first project.
+              <p className="text-slate-300">
+                Loading your projects...
+              </p>
             </div>
           )}
 
+          {/* Error State */}
+          {!loading && error && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-900 bg-red-950/40 p-6"
+            >
+              <h3 className="font-semibold text-red-300">
+                Unable to Load Projects
+              </h3>
+
+              <p className="mt-2 text-sm text-slate-300">
+                {error}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => void fetchProjects()}
+                className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {/* Empty State */}
+          {!loading && !error && projects.length === 0 && (
+            <div className="rounded-xl border border-dashed border-slate-700 p-10 text-center">
+              <h3 className="text-lg font-semibold text-white">
+                No Projects Yet
+              </h3>
+
+              <p className="mt-3 text-slate-400">
+                Create your first project to generate an AI-powered
+                software architecture.
+              </p>
+
+              <Link
+                href="/projects/new"
+                className="mt-5 inline-block rounded-lg bg-cyan-500 px-5 py-3 font-semibold text-slate-950 hover:bg-cyan-400"
+              >
+                Create Your First Project
+              </Link>
+            </div>
+          )}
+
+          {/* Project Cards */}
           {!loading && !error && projects.length > 0 && (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {projects.map((project) => (
@@ -182,6 +286,7 @@ export default function Home() {
                   <p className="mt-4 text-xs text-slate-500">
                     Project ID: {project.id}
                   </p>
+
                   <Link
                     href={`/projects/${project.id}`}
                     className="mt-5 inline-block rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400"

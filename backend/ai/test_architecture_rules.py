@@ -1,7 +1,7 @@
 from backend.ai.architecture_rules import check_architecture_rules
 
 
-def main():
+def test_architecture_rules():
 
     architecture = {
         "database": {
@@ -23,7 +23,3 @@ def main():
         print(
             f"PASS: {issue['category']} issue detected"
         )
-
-
-if __name__ == "__main__":
-    main()

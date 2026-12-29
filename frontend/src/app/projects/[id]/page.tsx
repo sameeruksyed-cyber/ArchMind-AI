@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import ArchitectureReport from "@/components/ArchitectureReport";
@@ -129,6 +129,8 @@ export default function ProjectDetailsPage() {
 
   // Architecture generation state
   const [generating, setGenerating] = useState(false);
+  const [generationSeconds, setGenerationSeconds] = useState(0);
+  const generationInProgressRef = useRef(false);
   const [architectureResult, setArchitectureResult] =
     useState<ArchitectureResult | null>(null);
   const [generationError, setGenerationError] = useState("");
@@ -160,6 +162,17 @@ export default function ProjectDetailsPage() {
 
   const [versionLoading, setVersionLoading] = useState(false);
   const [versionError, setVersionError] = useState("");
+
+  useEffect(() => {
+  if (!generating) return;
+
+  const timer = setInterval(() => {
+    setGenerationSeconds((seconds) => seconds + 1);
+  }, 1000);
+
+  return () => clearInterval(timer);
+}, [generating]);
+
 
   // ----------------------------------
   // Fetch Project Details
@@ -211,44 +224,59 @@ export default function ProjectDetailsPage() {
   // ----------------------------------
 
   async function handleGenerateArchitecture() {
-    if (generating || savingClarifications) return;
+  if (
+    generationInProgressRef.current ||
+    generating ||
+    savingClarifications
+  ) {
+    return;
+  }
 
-    setGenerating(true);
-    setGenerationError("");
-    setArchitectureResult(null);
+  generationInProgressRef.current = true;
+  setGenerationSeconds(0);
+  setGenerating(true);
+  setGenerationError("");
 
+  // Preserve the previous architecture while reanalysis runs.
+  // Do not clear architectureResult here.
+
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8000/ai/analyze/${projectId}`,
+      {
+        method: "POST",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data: ArchitectureResult = await response.json();
+
+    // Update the displayed architecture only after success.
+    setArchitectureResult(data);
+
+    // Reset clarification state after successful generation.
     setClarificationAnswers({});
     setClarificationMessage("");
     setClarificationsSaved(false);
 
-    try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/ai/analyze/${projectId}`,
-        {
-          method: "POST",
-        }
-      );
+    // History may now contain a new generation.
+    setHistoryLoaded(false);
+  } catch (err) {
+    console.error("Architecture generation failed:", err);
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
-      const data: ArchitectureResult = await response.json();
-
-      setArchitectureResult(data);
-
-      // History may now contain a new generation.
-      setHistoryLoaded(false);
-    } catch (err) {
-      console.error("Architecture generation failed:", err);
-
-      setGenerationError(
-        "Unable to generate architecture. Please check the backend."
-      );
-    } finally {
-      setGenerating(false);
-    }
+    setGenerationError(
+  architectureResult
+    ? "Reanalysis failed. Your previous architecture is still available. Please try again."
+    : "Unable to generate architecture. Please check your connection and try again."
+);
+  } finally {
+    generationInProgressRef.current = false;
+    setGenerating(false);
   }
+}
 
   // ----------------------------------
   // Save Human Clarifications
@@ -514,12 +542,88 @@ export default function ProjectDetailsPage() {
                   ? "Generating Architecture..."
                   : "Generate Architecture"}
               </button>
+              
+              {/* AI Generation Loading Indicator */}
+{generating && (
+  <div
+    role="status"
+    aria-live="polite"
+    className="mt-5 rounded-xl border border-cyan-800 bg-cyan-950/40 p-6"
+  >
+    <div className="flex items-center gap-4">
+      <div
+        aria-hidden="true"
+        className="h-6 w-6 animate-spin rounded-full border-2 border-slate-700 border-t-cyan-400"
+      />
 
-              {generationError && (
-                <p role="alert" className="mt-4 text-red-400">
-                  {generationError}
-                </p>
-              )}
+      <div>
+        <h3 className="font-semibold text-cyan-300">
+          ArchMind AI is analysing your project
+        </h3>
+
+        <p className="mt-2 text-sm text-slate-300">
+          Processing requirements, evaluating architecture options,
+          and preparing recommendations. This may take some time.
+        </p>
+      </div>
+    </div>
+
+    <p className="mt-3 text-sm font-medium text-cyan-300">
+  Processing time: {generationSeconds}s
+</p>
+
+{generationSeconds >= 60 && (
+  <p className="mt-3 text-sm text-amber-300">
+    This request is taking longer than expected.
+    ArchMind AI is still waiting for the backend response.
+    Please avoid submitting another request.
+  </p>
+)}
+
+    <p className="mt-4 text-xs text-slate-400">
+      Please keep this page open while generation completes.
+    </p>
+  </div>
+)}
+
+             {/* Architecture Generation Error and Recovery */}
+{generationError && (
+  <div
+    role="alert"
+    className="mt-5 rounded-xl border border-red-900 bg-red-950/40 p-5"
+  >
+    <h3 className="font-semibold text-red-300">
+      Architecture Generation Issue
+    </h3>
+
+    <p className="mt-2 text-sm text-slate-300">
+      {generationError}
+    </p>
+
+    <p className="mt-3 text-sm text-slate-400">
+      The backend may have completed the architecture generation
+      even if the connection was interrupted.
+      Check the saved generation history before trying again.
+    </p>
+
+    <button
+      type="button"
+      onClick={() => void fetchGenerationHistory()}
+      disabled={historyLoading || generating}
+      className="mt-4 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-semibold text-white hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {historyLoading
+        ? "Checking History..."
+        : "Check Generation History"}
+    </button>
+
+    {historyError && (
+      <p className="mt-3 text-sm text-red-300">
+        {historyError}
+      </p>
+    )}
+  </div>
+)}
 
               {/* Generation Result */}
               {architectureResult && (
