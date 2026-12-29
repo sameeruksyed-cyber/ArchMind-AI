@@ -1,447 +1,567 @@
 # ArchMind AI
-### AI-Powered Enterprise Software Architecture Platform
 
-ArchMind AI is a software engineering and AI portfolio project
-designed to transform business and application requirements into
-professional technical architecture recommendations.
+### AI-Powered Software Architecture Design Platform
 
-The platform aims to help developers, startups, business analysts,
-and solution architects design scalable, secure, and maintainable
-software systems.
+ArchMind AI is a full-stack AI engineering project that transforms business and application requirements into structured software architecture recommendations.
 
-The project is being developed using Python, FastAPI, PostgreSQL,
-and LangGraph, with a focus on multi-agent AI orchestration,
-backend engineering, and enterprise architecture design.
+Built with FastAPI, LangGraph, Google Gemini, Next.js, and PostgreSQL, the platform demonstrates how stateful AI workflows, deterministic validation, and modern web technologies can support software architecture design.
+
+**Project Status:** Active Development
+**Category:** AI Engineering | Full-Stack Development | Software Architecture
 
 ---
 
-## 1. Problem Statement
+## 1. Overview
 
-Designing professional software architecture requires expertise
-in requirements analysis, system design, cloud infrastructure,
-security, scalability, and technology selection.
+Designing reliable software architecture requires expertise in requirements analysis, system design, scalability, security, databases, and infrastructure.
 
-Early-stage teams and developers may struggle to translate
-business requirements into detailed technical designs.
+Translating business requirements into technical architecture can be challenging, particularly for early-stage teams and developers.
 
-ArchMind AI aims to simplify this process through an
-AI-powered architecture generation workflow.
+ArchMind AI addresses this challenge through an AI-assisted architecture design workflow.
+
+Users can submit project requirements, answer clarification questions, generate architecture recommendations, and review architecture reports.
+
+The platform also supports architecture version history, diagram visualization, and PDF export.
 
 ---
 
-## 2. Proposed Solution
+## 2. Key Features
 
-Users will submit application requirements through a web interface.
+### Requirements Management
 
-The platform will analyse these requirements using specialized
-AI agents orchestrated through LangGraph.
+- Project requirements submission
+- Requirements validation using Pydantic
+- PostgreSQL persistence
+- Project retrieval and management
+- AI-generated clarification questions
+- Persistent clarification answers
 
-The planned system will generate:
+### AI-Powered Architecture Generation
 
+- Google Gemini integration
+- LangGraph workflow orchestration
 - Structured requirements analysis
-- High-Level Design (HLD)
+- Solution architecture generation
 - Technology stack recommendations
-- Backend and frontend architecture
-- Database architecture
-- Cloud infrastructure recommendations
-- Security considerations
-- Architecture diagrams
-- Technical documentation
-- Downloadable architecture reports
+- Architecture review and feedback
+- Deterministic architecture quality checks
+- Conditional workflow routing
+- Bounded architecture revision workflow
+
+### Architecture Documentation
+
+- Structured architecture reports
+- High-level architecture recommendations
+- Technology stack explanations
+- Security and scalability considerations
+- Mermaid architecture diagrams
+- PDF report export
+- Architecture generation history
+- Versioned architecture reports
+
+### Frontend
+
+- Next.js application
+- TypeScript-based components
+- Project dashboard
+- Requirements submission interface
+- Project details and architecture review
+- Architecture visualization
+- Architecture version selection
+
+### Testing
+
+- Backend tests using pytest
+- AI workflow routing tests
+- Architecture validation tests
+- Architecture review tests
+- Frontend component tests using Vitest
+- Frontend testing with React Testing Library
 
 ---
 
 ## 3. Technology Stack
 
-| Layer | Technology | Status |
-|---|---|---|
-| Programming Language | Python 3.13 | Implemented |
-| Backend Framework | FastAPI | Implemented |
-| Data Validation | Pydantic | Implemented |
-| ORM | SQLAlchemy | Implemented |
-| PostgreSQL Driver | pg8000 | Implemented |
-| Database | Neon PostgreSQL | Implemented |
-| Environment Configuration | python-dotenv | Implemented |
-| Version Control | Git and GitHub | Implemented |
-| AI Orchestration | LangGraph | Planned |
-| LLM Integration | LangChain | Planned |
-| Vector Database | Qdrant | Planned |
-| Frontend | Next.js and TypeScript | Planned |
-| Architecture Diagrams | Mermaid | Planned |
-| Containerization | Docker | Planned |
-| Cloud Deployment | Microsoft Azure | Planned |
-| Automated Testing | Pytest | Planned |
-| CI/CD | GitHub Actions | Planned |
+| Layer | Technology |
+|---|---|
+| Frontend Framework | Next.js 16 |
+| Frontend Language | TypeScript |
+| UI Library | React 19 |
+| Styling | Tailwind CSS 4 |
+| Backend Framework | FastAPI |
+| Backend Language | Python 3.13 |
+| AI Orchestration | LangGraph |
+| LLM Provider | Google Gemini |
+| AI Integration | Google GenAI / LangChain |
+| Data Validation | Pydantic |
+| ORM | SQLAlchemy |
+| Database | Neon PostgreSQL |
+| PostgreSQL Driver | pg8000 |
+| Architecture Diagrams | Mermaid |
+| PDF Generation | jsPDF and html2canvas-pro |
+| Backend Testing | pytest and httpx |
+| Frontend Testing | Vitest and React Testing Library |
+| Version Control | Git and GitHub |
 
 ---
 
-## 4. Current Features
+## 4. System Architecture
 
-### Completed
-
-- FastAPI backend initialization
-- REST API development
-- Interactive Swagger API documentation
-- Pydantic request validation
-- PostgreSQL cloud database integration
-- SQLAlchemy ORM implementation
-- Database session management
-- Secure database connectivity
-- Project requirements persistence
-- Project retrieval endpoints
-- HTTP error handling
-- GitHub repository setup
-
-### Planned
-
-- LangGraph multi-agent workflow
-- AI-powered requirements analysis
-- Business Analyst agent
-- Solution Architect agent
-- Cloud Architect agent
-- Security Review agent
-- Architecture Validation agent
-- Retrieval-Augmented Generation (RAG)
-- Architecture diagram generation
-- PDF report generation
-- User authentication
-- Frontend dashboard
-- Automated testing
-- Cloud deployment
-
----
-
-## 5. System Architecture
-
-### Current Architecture
+ArchMind AI follows a full-stack architecture consisting of a web frontend, API backend, AI orchestration layer, and persistent database.
 
 ```text
-Client / Swagger UI
-        |
-        v
-   FastAPI Backend
-        |
-        v
- Pydantic Validation
-        |
-        v
-   SQLAlchemy ORM
-        |
-        v
-   pg8000 Driver
-        |
-        v
- Neon PostgreSQL
+                   User
+                    |
+                    v
+          Next.js / React Frontend
+                    |
+                    v
+               FastAPI API
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+    SQLAlchemy ORM       LangGraph Engine
+          |                   |
+          v                   v
+    Neon PostgreSQL      Google Gemini
+          |                   |
+          |              AI Workflow
+          |                   |
+          |         Requirements Analysis
+          |                   |
+          |         Solution Architecture
+          |                   |
+          |         Architecture Review
+          |                   |
+          |         Quality Validation
+          |                   |
+          |         Conditional Revision
+          |                   |
+          +---------+---------+
+                    |
+                    v
+           Architecture Report
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+    Mermaid Diagram        PDF Export
 ```
 
-### Planned AI Architecture
-
-```text
-          User Requirements
-                  |
-                  v
-             FastAPI API
-                  |
-                  v
-        LangGraph Orchestrator
-                  |
-                  v
-        Requirements Analyst
-                  |
-                  v
-          Business Analyst
-                  |
-                  v
-         Solution Architect
-                  |
-                  v
-           Cloud Architect
-                  |
-                  v
-          Security Reviewer
-                  |
-                  v
-       Architecture Validator
-                  |
-                  v
-        Architecture Report
-```
-
-The LangGraph workflow will use shared state, conditional
-routing, and validation to coordinate specialized agents.
+This diagram is a conceptual overview of the application rather than a deployment topology.
 
 ---
 
-## 6. Project Structure
+## 5. LangGraph AI Workflow
+
+LangGraph coordinates the architecture-generation process using shared state and conditional routing.
+
+The workflow combines LLM-generated recommendations with deterministic checks.
+
+### Workflow Overview
+
+```text
+User Requirements
+       |
+       v
+Requirements Analyst
+       |
+       v
+Structured Requirements
+       |
+       v
+Solution Architect
+       |
+       v
+Architecture Reviewer
+       |
+       v
+Deterministic Validation
+       |
+       v
+Quality Decision
+       |
+       +--------------------+
+       |                    |
+       v                    v
+   Accepted           Revision Required
+       |                    |
+       |                    v
+       |              Revision Workflow
+       |                    |
+       |              Bounded Retry
+       |                    |
+       +--------------------+
+       |
+       v
+Architecture Persistence
+       |
+       v
+Architecture Report
+```
+
+### Requirements Analyst
+
+Processes project requirements and produces structured analysis to support architecture generation.
+
+### Solution Architect
+
+Generates architecture recommendations based on the analysed requirements.
+
+### Architecture Reviewer
+
+Evaluates the generated architecture and provides structured review feedback.
+
+### Deterministic Validation
+
+Applies programmatic architecture quality checks.
+
+This reduces reliance on LLM-generated evaluations alone.
+
+### Conditional Revision
+
+Uses workflow decisions to determine whether an architecture requires revision.
+
+Revision attempts are bounded to prevent uncontrolled execution loops.
+
+### Why LangGraph?
+
+LangGraph supports:
+
+- Stateful AI execution
+- Shared workflow state
+- Conditional routing
+- Multi-step orchestration
+- Controlled revision loops
+- Explicit workflow transitions
+
+These capabilities make it suitable for AI applications that require more than a single LLM request.
+
+---
+
+## 6. Architecture Versioning
+
+ArchMind AI supports architecture generation history.
+
+Architecture generations are stored in PostgreSQL, allowing users to access previously generated architecture reports.
+
+The implementation includes:
+
+- Architecture generation records
+- Version history
+- Structured architecture data
+- Historical architecture retrieval
+- Frontend version selection
+
+Versioning supports traceability as architecture recommendations evolve.
+
+---
+
+## 7. Project Structure
 
 ```text
 ArchMind-AI/
 |
 |-- backend/
-|   |-- __init__.py
-|   |-- main.py
-|   |-- database.py
-|   |-- create_tables.py
 |   |
+|   |-- ai/
+|   |   |-- requirements_agent.py
+|   |   |-- solution_architect.py
+|   |   |-- architecture_reviewer.py
+|   |   |-- architecture_rules.py
+|   |   |-- architecture_schemas.py
+|   |   |-- review_schemas.py
+|   |   |-- state.py
+|   |   |-- validator.py
+|   |   |-- workflow.py
+|   |   |-- llm.py
+|   |   |-- test_*.py
+|  *|
 |   |-- models/
-|   |   |-- __init__.py
+|   |   |-- proj*ct.py
 |   |   |-- requirements.py
-|   |   |-- project.py
+*   |   |-- clarification.py
+|   | * |-- clarification_db.py
+|   |   |*- architecture_generation.py
+|   |*|   |-- routes/
+|   |   |-- requir*ments.py
+|   |   |-- ai.py
 |   |
-|   |-- routes/
-|       |-- __init__.py
-|       |-- requirements.py
+|*  |-- main.py
+|   |-- database.py
+*   |-- create_tables.py
 |
+|-- fron*end/
+|   |
+|   |-- src/
+|   |   |-* app/
+|   |   |   |-- page.tsx
+|  *|   |   |-- projects/
+|   |   |   *   |-- new/
+|   |   |       |-- [id]/
+|   |   |
+|   |   |-- component*/
+|   |   |   |-- ArchitectureDiag*am.tsx
+|   |   |   |-- Architectur*Report.tsx
+|   |   |
+|   |   |-- l*b/
+|   |   |   |-- architectureDia*ram.ts
+|   |   |   |-- exportArchi*ecturePdf.ts
+|   |   |
+|   |   |--*test/
+|   |
+|   |-- package.json
+|*  |-- vitest.config.ts
+|
+|-- .env.*xample
 |-- .gitignore
-|-- .env
+|-- requirem*nts.txt
 |-- README.md
-|-- requirements.txt
-```
-
-Note: `.env` is a local configuration file and must not
-be committed to GitHub.
-
----
-
-## 7. API Documentation
-
-FastAPI provides interactive Swagger documentation.
-
-After starting the backend, visit:
-
-http://127.0.0.1:8000/docs
-
-### Implemented API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | / | Application welcome message |
-| GET | /health | Backend health check |
-| POST | /requirements/ | Create project requirements |
-| GET | /requirements/ | Retrieve saved projects |
-| GET | /requirements/{project_id} | Retrieve a specific project |
-
-### Example API Request
-
-POST /requirements/
-
-```json
-{
-  "project_name": "E-Commerce Platform",
-  "industry": "Retail",
-  "description": "A scalable online shopping platform with payment integration",
-  "expected_users": 50000,
-  "cloud_provider": "AWS",
-  "budget": 20000
-}
-```
-
-### Example Response
-
-HTTP 201 Created
-
-```json
-{
-  "message": "Project requirements saved successfully",
-  "project_id": 1,
-  "project_name": "E-Commerce Platform",
-  "status": "saved"
-}
 ```
 
 ---
 
-## 8. Database Design
+##*8. Local Development Setup
 
-ArchMind AI currently uses PostgreSQL hosted on Neon.
-
-### Projects Table
-
-| Column | Data Type | Description |
-|---|---|---|
-| id | INTEGER | Primary key |
-| project_name | VARCHAR(100) | Project name |
-| industry | VARCHAR(100) | Business industry |
-| description | TEXT | Application requirements |
-| expected_users | INTEGER | Expected user count |
-| cloud_provider | VARCHAR(50) | Preferred cloud platform |
-| budget | FLOAT | Project budget |
-| created_at | TIMESTAMP WITH TIME ZONE | Creation timestamp |
-
-Future database improvements will include:
-
-- User accounts
-- Architecture versions
-- AI generation history
-- Agent execution logs
-- Architecture documents
-
----
-
-## 9. Local Development Setup
-
-### Prerequisites
+### Pr*requisites
 
 - Python 3.13
+- Node.j* and npm
 - Git
-- A Neon PostgreSQL database
-- Database connection credentials
+- Neon PostgreSQL d*tabase
+- Google Gemini API key
 
-### Clone the Repository
+##* Clone the Repository
 
 ```bash
-git clone https://github.com/sameeruksyed-cyber/ArchMind-AI.git
-cd ArchMind-AI
+git*clone https://github.com/sameeruks*ed-cyber/ArchMind-AI.git
+cd ArchMi*d-AI
 ```
 
-### Create Virtual Environment
+### Create a Python Virt*al Environment
 
 ```powershell
-python -m venv .venv
+pyth*n -m venv .venv
 ```
 
-### Activate Virtual Environment
+Activate it i* Windows PowerShell:
 
-Windows PowerShell:
-
-```powershell
+```powershel*
 .\.venv\Scripts\Activate.ps1
 ```
+*### Install Backend Dependencies
 
-### Install Dependencies
-
-```powershell
-python -m pip install -r requirements.txt
+*``powershell
+python -m pip install*-r requirements.txt
 ```
 
-### Configure Environment Variables
+### Confi*ure Environment Variables
 
-Create a `.env` file in the project root.
-
-Add your Neon PostgreSQL connection string:
-
+Create * `.env` file in the project root.
+*Use `.env.example` as a reference.*
 ```env
-DATABASE_URL=postgresql+pg8000://USER:PASSWORD@HOST/DATABASE
+GOOGLE_API_KEY=your_google*gemini_api_key_here
+
+DATABASE_URL=*ostgresql+pg8000://username:passwo*d@hostname/database_name
 ```
 
-Replace the placeholders with your actual database credentials.
+Repl*ce the placeholders with your actu*l credentials.
 
-Database traffic is secured using a Python SSL context.
+Never commit real *redentials to GitHub.
 
-Never commit credentials to GitHub.
-
-### Create Database Tables
+### Initial*ze Database Tables
 
 ```powershell
-python -m backend.create_tables
-```
+*ython -m backend.create_tables
+```*
+### Start the Backend
 
-### Run the Backend
+From the p*oject root:
 
 ```powershell
-python -m uvicorn backend.main:app --reload
+python *m uvicorn backend.main:app --reloa*
 ```
 
-### Access API Documentation
+The backend runs locally at:*
+http://127.0.0.1:8000
 
-http://127.0.0.1:8000/docs
+Interactiv* API documentation:
+
+http://127.0.*.1:8000/docs
+
+### Install Frontend*Dependencies
+
+Open another terminal:
+
+```powershell
+cd frontend
+npm ci
+```
+
+### Start the Frontend
+
+```powershell
+npm run dev
+```
+
+Open:
+
+http://localhost:3000
 
 ---
 
-## 10. Development Roadmap
+## 9. Automated Testing
 
-### Phase 1: Backend Foundation
-- [x] Python environment setup
-- [x] FastAPI initialization
-- [x] Pydantic validation
-- [x] REST API development
-- [x] GitHub repository setup
+ArchMind AI includes automated backend and frontend tests.
 
-### Phase 2: Database Integration
-- [x] Neon PostgreSQL setup
-- [x] SQLAlchemy integration
-- [x] Database table creation
-- [x] Project persistence
-- [x] Project retrieval APIs
+### Backend Tests
 
-### Phase 3: LangGraph AI Engine
-- [ ] LangGraph installation
-- [ ] Shared workflow state
-- [ ] Requirements Analyst agent
-- [ ] Solution Architect agent
-- [ ] Conditional routing
-- [ ] Architecture validation
+From the project root:
 
-### Phase 4: Advanced AI Capabilities
-- [ ] RAG integration
-- [ ] Cloud architecture recommendations
-- [ ] Security review
-- [ ] Architecture diagrams
-- [ ] Technical report generation
+```powershell
+python -m pytest backend -q
+```
 
-### Phase 5: Frontend
-- [ ] Next.js application
-- [ ] Requirements submission form
-- [ ] Project dashboard
-- [ ] Architecture visualization
-- [ ] Report downloads
+The backend tests cover areas including:
 
-### Phase 6: Production Engineering
-- [ ] Automated testing
-- [ ] Authentication and authorization
-- [ ] Database migrations
-- [ ] CI/CD pipeline
-- [ ] Cloud deployment
-- [ ] Observability and monitoring
+- Requirements analysis
+- Solution architecture generation
+- Architecture reviews
+- Deterministic validation
+- Conditional routing
+- Revision workflow behaviour
+- API error handling
+
+### Frontend Tests
+
+From the frontend directory:
+
+```powershell
+npm test
+```
+
+Frontend tests use Vitest and React Testing Library.
+
+### Frontend Linting
+
+```powershell
+npm run lint
+```
+
+### Frontend Production Build
+
+```powershell
+npm run build
+```
+
+These checks help identify regressions and improve development reliability.
 
 ---
 
-## 11. Engineering Decisions
+## 10. Engineering Decisions
 
 ### Why FastAPI?
 
-FastAPI provides Python type-hint integration, request
-validation, automatic OpenAPI documentation, and support
-for asynchronous application development.
+FastAPI provides:
 
-### Why PostgreSQL?
-
-PostgreSQL provides reliable relational data storage,
-transaction management, data integrity, and support
-for structured and semi-structured application data.
-
-### Why Neon?
-
-Neon provides managed PostgreSQL infrastructure without
-requiring a local database server.
-
-### Why pg8000?
-
-The project is developed on a Windows ARM64 environment.
-
-The pg8000 driver avoids native libpq dependencies
-that caused compatibility issues with Psycopg.
+- Python type-hint integration
+- Pydantic request validation
+- Automatic OpenAPI documentation
+- Structured API development
+- Support for asynchronous endpoints
 
 ### Why LangGraph?
 
-LangGraph supports stateful workflows, conditional routing,
-and controlled multi-step AI execution.
+Architecture generation requires multiple stages, shared state, conditional decisions, and controlled revision.
 
-These capabilities are suitable for coordinating
-specialized architecture-generation agents.
+LangGraph provides explicit workflow orchestration rather than relying on loosely connected LLM calls.
+
+### Why Google Gemini?
+
+Google Gemini provides the language-model capabilities used for structured requirements analysis and architecture generation.
+
+### Why PostgreSQL?
+
+PostgreSQL provides relational persistence, transactional consistency, and support for JSON-based structured data.
+
+These capabilities are useful for storing projects, clarification responses, and architecture generations.
+
+### Why Neon?
+
+Neon provides managed PostgreSQL infrastructure without requiring a local database server.
+
+### Why pg8000?
+
+The project was developed on a Windows ARM64 environment.
+
+pg8000 was selected to avoid native PostgreSQL driver compatibility issues encountered during development.
+
+### Why Next.js and TypeScript?
+
+Next.js provides a React-based application framework.
+
+TypeScript improves maintainability through static type checking and clearer component contracts.
+
+### Why Deterministic Validation?
+
+LLM-generated evaluations can vary.
+
+Programmatic quality rules provide repeatable checks that complement AI-based architecture reviews.
+
+### Why Architecture Versioning?
+
+Version history allows users to inspect previous architecture generations and supports traceability.
+
+---
+
+## 11. Development Roadmap
+
+### Completed
+
+- [x] FastAPI backend
+- [x] PostgreSQL integration
+- [x] SQLAlchemy models
+- [x] Project requirements persistence
+- [x] LangGraph orchestration
+- [x] Google Gemini integration
+- [x] Requirements Analyst
+- [x] Solution Architect
+- [x] Architecture Reviewer
+- [x] Deterministic architecture checks
+- [x] Conditional revision workflow
+- [x] Architecture generation history
+- [x] Next.js frontend
+- [x] Project dashboard
+- [x] Requirements submission interface
+- [x] Mermaid architecture diagrams
+- [x] PDF report export
+- [x] Backend automated tests
+- [x] Frontend automated tests
+- [x] Environment configuration template
+
+### Future Improvements
+
+- [ ] User authentication and authorization
+- [ ] Database migrations
+- [ ] GitHub Actions CI/CD
+- [ ] Cloud deployment
+- [ ] Observability and monitoring
+- [ ] Retrieval-Augmented Generation
+- [ ] Expanded architecture evaluation
+- [ ] Additional integration and end-to-end tests
 
 ---
 
 ## 12. Project Status
 
-**Status: Active Development**
+**Active Development**
 
-The backend and PostgreSQL integration are operational.
+ArchMind AI is a working development-stage application.
 
-The LangGraph-based AI architecture generation engine
-is the next major development milestone.
+Its implemented functionality includes requirements management, AI-assisted architecture generation, architecture review, version history, visualization, and report export.
 
-The platform is not yet production-ready.
+The project is not currently presented as a production-deployed service.
 
 ---
 
@@ -451,11 +571,12 @@ The platform is not yet production-ready.
 
 Software Engineering | AI Engineering | Backend Development
 
-GitHub:
-https://github.com/sameeruksyed-cyber
+GitHub: https://github.com/sameeruksyed-cyber
+
+Project Repository: https://github.com/sameeruksyed-cyber/ArchMind-AI
 
 ---
 
 ## 14. License
 
-No open-source license has been selected yet.
+No open-source license has been selected.
