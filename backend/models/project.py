@@ -25,6 +25,12 @@ class Project(Base):
         index=True
     )
 
+    session_id = Column(
+        String(64),
+        nullable=True,
+        index=True
+    )
+
     project_name = Column(
         String(100),
         nullable=False

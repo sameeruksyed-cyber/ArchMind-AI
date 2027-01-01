@@ -6,6 +6,7 @@ from backend.ai.solution_architect import generate_solution_architecture
 from backend.ai.validator import validate_requirements
 from backend.ai.architecture_reviewer import review_architecture
 from backend.ai.architecture_rules import check_architecture_rules
+from langchain_core.runnables import RunnableConfig
 
 
 MAX_REVISIONS = 2
@@ -15,7 +16,7 @@ MAX_REVISIONS = 2
 # Requirements Analyst
 # ----------------------------------
 
-def requirements_analyst(state: ArchitectureState):
+def requirements_analyst(state: ArchitectureState, config: RunnableConfig):
 
     analysis = analyze_requirements(
         project_name=state["project_name"],
@@ -24,7 +25,8 @@ def requirements_analyst(state: ArchitectureState):
         expected_users=state["expected_users"],
         cloud_provider=state["cloud_provider"],
         budget=state["budget"],
-        clarifications=state.get("clarifications", [])
+        clarifications=state.get("clarifications", []),
+        api_key=config.get("configurable", {}).get("gemini_api_key")
     )
 
     return {
@@ -36,7 +38,7 @@ def requirements_analyst(state: ArchitectureState):
 # Solution Architect
 # ----------------------------------
 
-def solution_architect(state: ArchitectureState):
+def solution_architect(state: ArchitectureState, config: RunnableConfig):
 
     previous_architecture = state.get("solution_architecture") or None
     review_feedback = state.get("architecture_review") or None
@@ -55,7 +57,8 @@ def solution_architect(state: ArchitectureState):
         ),
         review_feedback=(
             review_feedback if is_revision else None
-        )
+        ),
+        api_key=config.get("configurable", {}).get("gemini_api_key")
     )
 
     revision_count = state.get("revision_count", 0)
@@ -87,13 +90,14 @@ def deterministic_architecture_validator(state: ArchitectureState):
 # Architecture Reviewer
 # ----------------------------------
 
-def architecture_reviewer(state: ArchitectureState):
+def architecture_reviewer(state: ArchitectureState, config: RunnableConfig):
 
     review = review_architecture(
         project_name=state["project_name"],
         description=state["description"],
         requirements_analysis=state["requirements_analysis"],
-        solution_architecture=state["solution_architecture"]
+        solution_architecture=state["solution_architecture"],
+        api_key=config.get("configurable", {}).get("gemini_api_key")
     )
 
     return {

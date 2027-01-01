@@ -93,3 +93,4 @@ websockets==17.4
 xxhash==4.1.0
 zstandard==0.26.0
 pytest==9.2.0
+itsdangerous==2.2.0

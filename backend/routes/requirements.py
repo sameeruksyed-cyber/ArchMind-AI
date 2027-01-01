@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from backend.database import SessionLocal
 from backend.models.requirements import ProjectRequirements
 from backend.models.project import Project
+from backend.security.session import get_or_create_session
 
 
 router = APIRouter(
@@ -26,10 +27,12 @@ def get_db():
 @router.post("/", status_code=201)
 def submit_requirements(
     requirements: ProjectRequirements,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    session_id: str = Depends(get_or_create_session)
 ):
 
     new_project = Project(
+        session_id=session_id,
         project_name=requirements.project_name,
         industry=requirements.industry,
         description=requirements.description,
@@ -61,10 +64,16 @@ def submit_requirements(
 
 @router.get("/")
 def get_all_projects(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    session_id: str = Depends(get_or_create_session)
 ):
 
-    projects = db.query(Project).order_by(Project.id.desc()).all()
+    projects = (
+    db.query(Project)
+    .filter(Project.session_id == session_id)
+    .order_by(Project.id.desc())
+    .all()
+)
 
     return {
         "total_projects": len(projects),
@@ -75,12 +84,18 @@ def get_all_projects(
 @router.get("/{project_id}")
 def get_project(
     project_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    session_id: str = Depends(get_or_create_session)
 ):
 
-    project = db.query(Project).filter(
-        Project.id == project_id
-    ).first()
+    project = (
+    db.query(Project)
+    .filter(
+        Project.id == project_id,
+        Project.session_id == session_id
+    )
+    .first()
+)
 
     if not project:
         raise HTTPException(

@@ -9,10 +9,11 @@ def analyze_requirements(
     expected_users: int,
     cloud_provider: str,
     budget: float,
-    clarifications: list[dict] | None = None
-) -> RequirementsAnalysis:
+    clarifications: list[dict] | None = None,
+    api_key: str | None = None
+    ) -> RequirementsAnalysis:
 
-    llm = get_llm()
+    llm = get_llm(api_key=api_key)
 
     structured_llm = llm.with_structured_output(
         RequirementsAnalysis,

@@ -9,10 +9,11 @@ def generate_solution_architecture(
     description: str,
     requirements_analysis: dict,
     previous_architecture: dict | None = None,
-    review_feedback: dict | None = None
+    review_feedback: dict | None = None,
+    api_key: str | None = None
 ) -> SolutionArchitecture:
 
-    llm = get_llm()
+    llm = get_llm(api_key=api_key)
 
     structured_llm = llm.with_structured_output(
         SolutionArchitecture,

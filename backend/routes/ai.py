@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -12,6 +12,7 @@ from backend.models.clarification_db import ProjectClarification
 from backend.models.architecture_generation import ArchitectureGeneration
 
 from backend.ai.workflow import architecture_graph
+from backend.security.session import get_or_create_session
 
 
 router = APIRouter(
@@ -42,11 +43,29 @@ def get_db():
 @router.post("/analyze/{project_id}")
 def analyze_project(
     project_id: int,
-    db: Session = Depends(get_db)
-):
+    db: Session = Depends(get_db),
+    x_gemini_api_key: str | None = Header(
+        default=None,
+        alias="X-Gemini-API-Key"
+    ),
+    session_id: str = Depends(get_or_create_session),
+): 
+
+    if not x_gemini_api_key or not x_gemini_api_key.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide your Gemini API key."
+        )   
 
     # Retrieve project from PostgreSQL
-    project = db.get(Project, project_id)
+    project = (
+    db.query(Project)
+    .filter(
+        Project.id == project_id,
+        Project.session_id == session_id
+    )
+    .first()
+)
 
     if not project:
         raise HTTPException(
@@ -93,7 +112,16 @@ def analyze_project(
     }
 
     # Execute LangGraph workflow
-    result = architecture_graph.invoke(initial_state)
+    result = architecture_graph.invoke(
+    initial_state,
+    config={
+        "configurable": {
+            "gemini_api_key": x_gemini_api_key.strip()
+        }
+    }
+    )
+
+    
 
     # ----------------------------------
     # Save Architecture Generation
@@ -109,9 +137,12 @@ def analyze_project(
         # Concurrent requests for the same project will
         # wait for this transaction to complete.
         locked_project = db.execute(
-            select(Project)
-            .where(Project.id == project_id)
-            .with_for_update()
+        select(Project)
+        .where(
+            Project.id == project_id,
+            Project.session_id == session_id
+         )
+         .with_for_update()
         ).scalar_one_or_none()
 
         if locked_project is None:
@@ -231,11 +262,19 @@ def analyze_project(
 def submit_clarifications(
     project_id: int,
     clarification_request: ClarificationRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    session_id: str = Depends(get_or_create_session),
 ):
 
     # Verify that the project exists
-    project = db.get(Project, project_id)
+    project = (
+    db.query(Project)
+    .filter(
+        Project.id == project_id,
+        Project.session_id == session_id
+    )
+    .first()
+)
 
     if not project:
         raise HTTPException(
@@ -285,10 +324,18 @@ def submit_clarifications(
 @router.get("/generations/{project_id}")
 def get_architecture_generations(
     project_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    session_id: str = Depends(get_or_create_session),
 ):
 
-    project = db.get(Project, project_id)
+    project = (
+    db.query(Project)
+    .filter(
+        Project.id == project_id,
+        Project.session_id == session_id
+    )
+    .first()
+)
 
     if not project:
         raise HTTPException(
@@ -326,17 +373,23 @@ def get_architecture_generations(
 def get_architecture_generation(
     project_id: int,
     version: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    session_id: str = Depends(get_or_create_session),
 ):
 
     generation = (
-        db.query(ArchitectureGeneration)
-        .filter(
-            ArchitectureGeneration.project_id == project_id,
-            ArchitectureGeneration.version == version
-        )
-        .first()
+    db.query(ArchitectureGeneration)
+    .join(
+        Project,
+        ArchitectureGeneration.project_id == Project.id
     )
+    .filter(
+        ArchitectureGeneration.project_id == project_id,
+        ArchitectureGeneration.version == version,
+        Project.session_id == session_id
+    )
+    .first()
+)
 
     if not generation:
         raise HTTPException(

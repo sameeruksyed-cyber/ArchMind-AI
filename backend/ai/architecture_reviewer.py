@@ -8,10 +8,11 @@ def review_architecture(
     project_name: str,
     description: str,
     requirements_analysis: dict,
-    solution_architecture: dict
+    solution_architecture: dict,
+    api_key: str | None = None
 ) -> ArchitectureReview:
 
-    llm = get_llm()
+    llm = get_llm(api_key=api_key)
 
     structured_llm = llm.with_structured_output(
         ArchitectureReview,

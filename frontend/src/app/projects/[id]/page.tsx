@@ -128,7 +128,11 @@ export default function ProjectDetailsPage() {
   const [error, setError] = useState("");
 
   // Architecture generation state
+  // User-provided Gemini API key.
+// Kept in component memory, never browser storage.
   const [generating, setGenerating] = useState(false);
+  const [geminiApiKey, setGeminiApiKey] = useState("");
+  const [showApiKey, setShowApiKey] = useState(false);
   const [generationSeconds, setGenerationSeconds] = useState(0);
   const generationInProgressRef = useRef(false);
   const [architectureResult, setArchitectureResult] =
@@ -187,7 +191,10 @@ export default function ProjectDetailsPage() {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/requirements/${projectId}`
+          `http://localhost:8000/requirements/${projectId}`,
+          {
+            credentials: "include",
+          }
         );
 
         if (!response.ok) {
@@ -232,6 +239,12 @@ export default function ProjectDetailsPage() {
     return;
   }
 
+  if (!geminiApiKey.trim()) {
+  setGenerationError(
+    "Please enter your Google Gemini API key before generating an architecture."
+  );
+  return;
+  }
   generationInProgressRef.current = true;
   setGenerationSeconds(0);
   setGenerating(true);
@@ -242,9 +255,14 @@ export default function ProjectDetailsPage() {
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:8000/ai/analyze/${projectId}`,
+      `http://localhost:8000/ai/analyze/${projectId}`,
       {
+        credentials: "include",
         method: "POST",
+        headers: {
+      "X-Gemini-API-Key": geminiApiKey.trim(),
+      },
+    cache: "no-store",
       }
     );
 
@@ -313,8 +331,9 @@ export default function ProjectDetailsPage() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/ai/clarify/${projectId}`,
+        `http://localhost:8000/ai/clarify/${projectId}`,
         {
+          credentials: "include",
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -353,7 +372,10 @@ export default function ProjectDetailsPage() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/ai/generations/${projectId}`
+        `http://localhost:8000/ai/generations/${projectId}`,
+        {
+          credentials: "include",
+        }
       );
 
       if (!response.ok) {
@@ -389,7 +411,10 @@ export default function ProjectDetailsPage() {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/ai/generations/${projectId}/${version}`
+        `http://localhost:8000/ai/generations/${projectId}/${version}`,
+        {
+          
+        }
       );
 
       if (!response.ok) {
@@ -532,10 +557,56 @@ export default function ProjectDetailsPage() {
                 architecture using LangGraph and Google Gemini.
               </p>
 
+              {/* User-provided Gemini API key */}
+<div className="mt-6 rounded-lg border border-slate-700 bg-slate-950 p-5">
+  <label
+    htmlFor="gemini-api-key"
+    className="block text-sm font-semibold text-cyan-300"
+  >
+    Your Google Gemini API Key
+  </label>
+
+  <p className="mt-2 text-sm text-slate-400">
+    Enter your own Gemini API key to generate an architecture.
+    Your key is held temporarily in this browser tab and is
+    not saved with your project.
+  </p>
+
+  <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+    <input
+      id="gemini-api-key"
+      type={showApiKey ? "text" : "password"}
+      value={geminiApiKey}
+      onChange={(event) => setGeminiApiKey(event.target.value)}
+      placeholder="Enter your Gemini API key"
+      autoComplete="off"
+      spellCheck={false}
+      disabled={generating}
+      className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+    />
+
+    <button
+      type="button"
+      onClick={() => setShowApiKey((previous) => !previous)}
+      disabled={generating}
+      aria-label={showApiKey ? "Hide API key" : "Show API key"}
+      className="rounded-lg border border-slate-600 px-4 py-3 text-sm font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+    >
+      {showApiKey ? "Hide Key" : "Show Key"}
+    </button>
+  </div>
+
+  <p className="mt-3 text-xs text-amber-300">
+    Use your own API key. Never share it publicly or include it
+    in screenshots.
+  </p>
+</div>
+
               <button
                 type="button"
                 onClick={handleGenerateArchitecture}
-                disabled={generating || savingClarifications}
+                disabled={generating ||savingClarifications ||!geminiApiKey.trim()
+                }
                 className="mt-6 rounded-lg bg-cyan-500 px-6 py-3 font-semibold text-slate-950 hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {generating

@@ -19,7 +19,7 @@ type ProjectsResponse = {
   projects: Project[];
 };
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "http://localhost:8000";
 
 export default function Home() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -48,6 +48,7 @@ export default function Home() {
 
     try {
       const response = await fetch(`${API_URL}/requirements/`, {
+        credentials: "include",
         signal: controller.signal,
         cache: "no-store",
       });
